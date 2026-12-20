@@ -78,9 +78,54 @@ const art=[
 '<path d="M57 20 H71 V43 H91 V56 H71 V94 H57 V56 H37 V43 H57 Z"/>'
 ];
 function back(){
-let rays=Array.from({length:72},(_,i)=>{let a=i*Math.PI/36;let r=i%3===0?38:41;return '<line x1="'+(75+Math.cos(a)*r)+'" y1="'+(122+Math.sin(a)*r)+'" x2="'+(75+Math.cos(a)*47)+'" y2="'+(122+Math.sin(a)*47)+'"/>'}).join('');
-let stars=Array.from({length:34},(_,i)=>{let x=17+(i*37%116),y=20+(i*59%203);return '<circle cx="'+x+'" cy="'+y+'" r="'+(i%3===0?1.3:.65)+'"/>'}).join('');
-return '<svg viewBox="0 0 150 246" aria-hidden="true"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V4" stroke="#c4a96e" stroke-width=".7"/></pattern></defs><rect width="150" height="246" fill="#182a20"/><g stroke="#b79c63" fill="none" stroke-width=".8"><rect x="5" y="5" width="140" height="236" rx="5"/><rect x="9" y="9" width="132" height="228" rx="3"/><path d="M16 36 Q35 32 38 16 M112 16 Q115 32 134 36 M16 210 Q35 214 38 230 M112 230 Q115 214 134 210"/><path d="M75 19 Q128 60 130 122 Q128 187 75 227 Q22 187 20 122 Q22 60 75 19 Z"/><ellipse cx="75" cy="122" rx="49" ry="84"/><circle cx="75" cy="122" r="35"/>'+rays+'<path d="M82 94 A29 29 0 1 0 99 139 A27 27 0 0 1 82 94 Z" fill="url(#hatch)"/><path d="M75 33 l4 8 -4 8 -4 -8 Z M75 195 l4 8 -4 8 -4 -8 Z M28 122 l5 -5 5 5 -5 5 Z M112 122 l5 -5 5 5 -5 5 Z"/></g><g fill="#c4a96e">'+stars+'</g></svg>';
+const star=(x,y,r)=>`<path d="M${x} ${y-r} Q${x+r*.18} ${y-r*.18} ${x+r} ${y} Q${x+r*.18} ${y+r*.18} ${x} ${y+r} Q${x-r*.18} ${y+r*.18} ${x-r} ${y} Q${x-r*.18} ${y-r*.18} ${x} ${y-r} Z"/>`;
+const rays=Array.from({length:96},(_,i)=>{
+let a=i*Math.PI/48,inner=i%4===0?30:32,outer=i%4===0?39:36;
+return `<path d="M${75+Math.cos(a)*inner} ${119+Math.sin(a)*inner} L${75+Math.cos(a)*outer} ${119+Math.sin(a)*outer}"/>`
+}).join('');
+const flecks=Array.from({length:64},(_,i)=>{
+let x=16+(i*47%118),y=17+(i*73%212);
+return i%7===0?star(x,y,2.4):`<circle cx="${x}" cy="${y}" r="${i%3===0?1:.55}"/>`
+}).join('');
+const sprig=`<path d="M15 68 Q31 49 24 22 Q42 35 52 18 M22 52 Q8 46 15 34 Q26 41 22 52 M26 42 Q42 42 43 30 Q29 31 26 42 M30 29 Q22 15 34 13 Q38 22 30 29 M39 28 Q47 29 51 22 Q43 20 39 28"/><path d="M16 37 Q20 43 22 49 M29 39 L40 33 M31 25 L34 17"/>`;
+const corners=[[0,0,1,1],[150,0,-1,1],[0,246,1,-1],[150,246,-1,-1]].map(([x,y,sx,sy])=>`<g transform="translate(${x} ${y}) scale(${sx} ${sy})">${sprig}</g>`).join('');
+const moons=[-2,-1,0,1,2].map((v)=>{
+let x=75+v*11;
+return v===0?`<circle cx="${x}" cy="60" r="3.6" fill="url(#foil)"/>`:`<path d="M${x} 56.5 A3.5 3.5 0 1 ${v<0?0:1} ${x} 63.5 Q${x+(v<0?3:-3)} 60 ${x} 56.5" fill="url(#foil)"/>`;
+}).join('');
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 246" aria-hidden="true">
+<defs>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5dfa0"/><stop offset=".34" stop-color="#a7793e"/><stop offset=".56" stop-color="#efd69a"/><stop offset="1" stop-color="#987044"/></linearGradient>
+<radialGradient id="velvet"><stop stop-color="#325448"/><stop offset=".6" stop-color="#19372e"/><stop offset="1" stop-color="#0c211c"/></radialGradient>
+<radialGradient id="halo"><stop stop-color="#59745b"/><stop offset="1" stop-color="#1a352c"/></radialGradient>
+<pattern id="etch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0 V3" stroke="#6d4e2a" stroke-width=".6"/></pattern>
+<pattern id="weave" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 4.5 L4.5 0 9 4.5 4.5 9 Z" fill="none" stroke="#a88b53" stroke-width=".45" opacity=".45"/><circle cx="4.5" cy="4.5" r=".7" fill="#c3a66b" opacity=".7"/></pattern>
+</defs>
+<rect width="150" height="246" rx="5" fill="url(#velvet)"/>
+<rect x="5" y="5" width="140" height="236" rx="5" fill="url(#weave)" stroke="url(#foil)" stroke-width="1.6"/>
+<rect x="9" y="9" width="132" height="228" rx="4" fill="#19342b" stroke="#d0b574" stroke-width=".7"/>
+<g fill="#d1b879" opacity=".85">${flecks}</g>
+<g fill="none" stroke="url(#foil)" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+${corners}
+<path d="M75 16 C112 33 136 73 136 123 S112 213 75 230 C38 213 14 173 14 123 S38 33 75 16 Z"/>
+<path d="M75 22 C110 42 131 78 131 123 S110 204 75 224 C40 204 19 168 19 123 S40 42 75 22 Z" stroke-width=".65"/>
+<path d="M75 29 Q63 42 47 43 Q59 46 75 52 Q91 46 103 43 Q87 42 75 29 Z M75 217 Q63 204 47 203 Q59 200 75 194 Q91 200 103 203 Q87 204 75 217 Z"/>
+<ellipse cx="75" cy="119" rx="50" ry="49" fill="url(#halo)"/>
+<circle cx="75" cy="119" r="45" stroke-dasharray="1 2"/>
+<circle cx="75" cy="119" r="41"/>
+<g stroke-width=".85">${rays}</g>
+<circle cx="75" cy="119" r="28" fill="#17342a"/>
+<path d="M78 92 A27 27 0 1 0 98 135 A24 24 0 0 1 78 92 Z" fill="url(#foil)" stroke-width="1.3"/>
+<path d="M78 92 A27 27 0 1 0 98 135 A24 24 0 0 1 78 92 Z" fill="url(#etch)" opacity=".75"/>
+<path d="M53 118 Q54 136 72 142 M56 115 Q55 130 67 136" stroke="#76552c" stroke-width=".7"/>
+<g stroke="none" fill="url(#foil)">${star(86,111,8)}${star(94,122,3)}${star(75,38,5)}${star(75,208,5)}${star(26,119,4)}${star(124,119,4)}</g>
+<path d="M34 91 Q42 72 59 72 Q48 79 47 90 M116 91 Q108 72 91 72 Q102 79 103 90 M34 149 Q42 168 59 168 Q48 161 47 150 M116 149 Q108 168 91 168 Q102 161 103 150"/>
+<path d="M38 82 Q39 71 48 66 M112 82 Q111 71 102 66 M38 156 Q39 167 48 172 M112 156 Q111 167 102 172"/>
+<path d="M43 77 Q34 76 35 69 Q43 69 43 77 M107 77 Q116 76 115 69 Q107 69 107 77 M43 161 Q34 162 35 169 Q43 169 43 161 M107 161 Q116 162 115 169 Q107 169 107 161"/>
+</g>
+<g fill="none" stroke="#d6bd7e" stroke-width=".7"><path d="M45 60 H105 M45 186 H105" stroke-dasharray="1 3"/></g>
+<g stroke="#d5b776" stroke-width=".65">${moons}<g transform="translate(0 126)">${moons}</g></g>
+</svg>`;
 }
 function face(i){return '<svg viewBox="0 0 150 246" aria-hidden="true"><rect width="150" height="246" fill="#d8c497"/><g fill="none" stroke="#685536" stroke-width="1"><rect x="6" y="6" width="138" height="234" rx="4"/><rect x="10" y="10" width="130" height="226" rx="2"/><circle cx="75" cy="112" r="53"/><circle cx="75" cy="112" r="48" stroke-dasharray="1 3"/><g transform="translate(11 48)"><g stroke="#4d402a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g></g><path d="M23 171 H127 M37 201 H113"/></g><g fill="#493a25" text-anchor="middle"><text x="75" y="31" font-family="Georgia" font-size="13">'+String(i+1).padStart(2,'0')+'</text><text x="75" y="193" font-family="serif" font-size="18">'+names[i]+'</text><text x="75" y="218" font-family="Georgia" font-size="8" letter-spacing="2">LENORMAND</text></g></svg>'}
 $('#astrolabe').innerHTML='<svg viewBox="0 0 440 440" fill="none" stroke="#a58c53" stroke-width=".7"><circle cx="220" cy="220" r="207"/><circle cx="220" cy="220" r="198"/><circle cx="220" cy="220" r="169"/><circle cx="220" cy="220" r="123"/>'+Array.from({length:120},(_,i)=>'<path d="M220 13 V'+(i%5===0?25:18)+'" transform="rotate('+i*3+' 220 220)"/>').join('')+'<path d="M220 51 L366 304 74 304 Z M220 389 L74 136 366 136 Z"/></svg>';
