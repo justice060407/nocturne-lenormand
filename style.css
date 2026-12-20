@@ -63,3 +63,34 @@ body:after{content:"";position:fixed;inset:-12%;pointer-events:none;background:r
 .how-to{margin:12px auto 0;max-width:530px;color:var(--muted);font-size:13px;line-height:1.7}
 .how-to summary{cursor:pointer;color:var(--gold);display:list-item;list-style-position:inside}
 .how-to ol{text-align:left;background:#101d19ce;border:1px solid var(--line);border-radius:6px;padding:12px 20px 12px 38px}
+
+/* Fan spread */
+#deck-picker{max-width:960px;overflow:hidden}
+.pick-slots{display:flex;justify-content:center;gap:22px;padding:14px 0 24px}
+.slot{position:relative;width:76px;aspect-ratio:150/246;border:1px dashed #927c50;background:#101c16;border-radius:6px;padding:0;overflow:visible;perspective:800px}
+.slot:disabled{cursor:default;opacity:1}
+.slot.filled{background:#182a20 var(--card-back,none) center/100% 100% no-repeat;border:1px solid var(--gold);box-shadow:0 0 15px #c8ab7233}
+#pick-slots{--card-back:none}
+.slot.filled:before{content:"";position:absolute;inset:0;border:1px solid #b79c63;border-radius:5px;background:var(--slot-back) center/100% 100% no-repeat;pointer-events:none}
+.slot.arriving{visibility:hidden}
+.slot.face-up:before{display:none}
+.slot.face-up svg{width:100%;height:100%;border-radius:5px;display:block}
+.slot-label{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font:12px serif;white-space:nowrap;color:var(--gold)}
+.deck-grid{--cw:clamp(62px,8.5vw,94px);--rh:clamp(116px,15vw,166px);position:relative;display:block;height:calc(var(--rh)*2 + 38px);padding:0;margin:18px 4px 0;overflow:visible}
+.pick-card{position:absolute;left:calc((100% - var(--cw))*var(--t));top:calc(var(--row)*var(--rh) + var(--curve)*17px + 5px);width:var(--cw);height:auto;aspect-ratio:150/246;transform:rotate(var(--angle));z-index:var(--layer);transform-origin:50% 85%;animation:fan-open .65s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--delay);transition:transform .2s,box-shadow .2s}
+.pick-card:hover,.pick-card:focus-visible{z-index:100;transform:translateY(-12px) rotate(0deg);box-shadow:0 0 20px #d3b67466}
+.pick-card.taken{visibility:hidden;pointer-events:none;animation:none}
+.flying-card{position:fixed;z-index:9999;pointer-events:none;border:1px solid var(--gold);border-radius:5px;background:#182a20 center/100% 100% no-repeat;transform-origin:top left;box-shadow:0 8px 22px #0008}
+@keyframes fan-open{from{opacity:0;transform:translateX(calc((.5 - var(--t))*45vw)) translateY(30px) rotate(0deg) scale(.75)}to{opacity:1;transform:rotate(var(--angle))}}
+@media(max-width:700px){
+.deck-grid{--cw:clamp(43px,12vw,66px);--rh:clamp(82px,22vw,120px);height:calc(var(--rh)*3 + 32px);margin:12px 2px 0}
+.pick-card{left:calc((100% - var(--cw))*var(--mt));top:calc(var(--mrow)*var(--rh) + var(--mcurve)*12px + 5px);transform:rotate(var(--mangle));animation-name:fan-open-mobile}
+.slot{width:60px}.pick-slots{gap:16px}
+}
+@keyframes fan-open-mobile{from{opacity:0;transform:translateX(calc((.5 - var(--mt))*35vw)) translateY(22px) rotate(0deg) scale(.75)}to{opacity:1;transform:rotate(var(--mangle))}}
+@media(prefers-reduced-motion:reduce){.pick-card{animation:none;transition:none}}
+.motion-off .pick-card{animation:none;transition:none}
+
+.pick-card{animation-fill-mode:backwards}
+.pick-slots{position:sticky;top:0;z-index:110;background:#101e18f5;border-bottom:1px solid #685b3c55}
+#deck-picker{overflow:visible}

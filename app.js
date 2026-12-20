@@ -84,7 +84,7 @@ return '<svg viewBox="0 0 150 246" aria-hidden="true"><defs><pattern id="hatch" 
 }
 function face(i){return '<svg viewBox="0 0 150 246" aria-hidden="true"><rect width="150" height="246" fill="#d8c497"/><g fill="none" stroke="#685536" stroke-width="1"><rect x="6" y="6" width="138" height="234" rx="4"/><rect x="10" y="10" width="130" height="226" rx="2"/><circle cx="75" cy="112" r="53"/><circle cx="75" cy="112" r="48" stroke-dasharray="1 3"/><g transform="translate(11 48)"><g stroke="#4d402a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g></g><path d="M23 171 H127 M37 201 H113"/></g><g fill="#493a25" text-anchor="middle"><text x="75" y="31" font-family="Georgia" font-size="13">'+String(i+1).padStart(2,'0')+'</text><text x="75" y="193" font-family="serif" font-size="18">'+names[i]+'</text><text x="75" y="218" font-family="Georgia" font-size="8" letter-spacing="2">LENORMAND</text></g></svg>'}
 $('#astrolabe').innerHTML='<svg viewBox="0 0 440 440" fill="none" stroke="#a58c53" stroke-width=".7"><circle cx="220" cy="220" r="207"/><circle cx="220" cy="220" r="198"/><circle cx="220" cy="220" r="169"/><circle cx="220" cy="220" r="123"/>'+Array.from({length:120},(_,i)=>'<path d="M220 13 V'+(i%5===0?25:18)+'" transform="rotate('+i*3+' 220 220)"/>').join('')+'<path d="M220 51 L366 304 74 304 Z M220 389 L74 136 366 136 Z"/></svg>';
-let mode=3, drawn=[], history=[], deck=[], selected=[], picking=false;
+let mode=3, drawn=[], history=[], deck=[], selected=[], picking=false, flipping=false, pickVersion=0;
 try{history=JSON.parse(localStorage.getItem('nocturne-history')||'[]')}catch{}
 function render(){
 let el=$('#cards');el.innerHTML='';
@@ -106,32 +106,78 @@ $('#result').hidden=true;$('#deck-picker').hidden=false;$('.table').hidden=true;
 $('#draw').hidden=true;
 const grid=$('#deck-grid');grid.innerHTML='';
 grid.style.setProperty('--card-back','url("data:image/svg+xml,'+encodeURIComponent(back())+'")');
+grid.innerHTML='';
 deck.forEach((_,i)=>{
 let b=document.createElement('button');b.className='pick-card';b.dataset.index=i;
+let col=i%18, row=Math.floor(i/18), mcol=i%12, mrow=Math.floor(i/12);
+let t=col/17, mt=mcol/11;
+for(const [key,value] of Object.entries({'--t':t,'--row':row,'--angle':(t-.5)*16+'deg','--curve':Math.pow(t-.5,2)*4,'--mt':mt,'--mrow':mrow,'--mangle':(mt-.5)*14+'deg','--mcurve':Math.pow(mt-.5,2)*4,'--delay':i*18+'ms','--layer':i+1})){
+b.style.setProperty(key,value)
+}
 b.innerHTML='<span class="pick-number">'+String(i+1).padStart(2,'0')+'</span><span class="pick-order"></span>';
 b.onclick=()=>togglePick(i);grid.append(b)
 });
-updatePicks();
-$('#deck-picker').scrollIntoView({behavior:'smooth',block:'start'});
+renderSlots();updatePicks();
+$('#deck-picker').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});
+}
+function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+function renderSlots(){
+let slots=$('#pick-slots');slots.innerHTML='';slots.style.setProperty('--slot-back','url("data:image/svg+xml,'+encodeURIComponent(back())+'")');
+for(let n=0;n<mode;n++){
+let b=document.createElement('button');b.className='slot'+(selected[n]!==undefined?' filled':'');
+b.dataset.slot=n;b.disabled=selected[n]===undefined||flipping;
+b.setAttribute('aria-label',selected[n]!==undefined?'撤回第 '+(n+1)+' 张':'第 '+(n+1)+' 张牌位');
+b.innerHTML='<span class="slot-label">'+(mode===3?['一 · 起因','二 · 现状','三 · 发展'][n]:'单张指引')+'</span>';
+b.onclick=()=>{if(!flipping){selected.splice(n,1);renderSlots();updatePicks()}};
+slots.append(b)
+}
 }
 function togglePick(i){
+if(flipping)return;
 let at=selected.indexOf(i);
-if(at>=0)selected.splice(at,1);
-else if(selected.length<mode)selected.push(i);
-else {$('#pick-status').textContent='已选满，请先取消一张再选择。';return}
-updatePicks()
+if(at>=0){selected.splice(at,1);renderSlots();updatePicks();return}
+if(selected.length>=mode){$('#pick-status').textContent='已选满，请点击上方牌位撤回一张。';return}
+let source=$('#deck-grid').querySelector('[data-index="'+i+'"]');
+let from=source.getBoundingClientRect(), slotIndex=selected.length;
+selected.push(i);renderSlots();updatePicks();
+let target=$('#pick-slots').querySelector('[data-slot="'+slotIndex+'"]');
+if(!target||reducedMotion()||!Element.prototype.animate)return;
+let to=target.getBoundingClientRect(),fly=document.createElement('div');
+fly.className='flying-card';fly.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(back())+'")';
+Object.assign(fly.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
+document.body.append(fly);target.classList.add('arriving');
+let animation=fly.animate([{transform:'translate(0,0) scale(1) rotate(0deg)'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+(to.width/from.width)+','+(to.height/from.height)+') rotate(0deg)'}],{duration:520,easing:'cubic-bezier(.2,.75,.25,1)'});
+animation.finished.catch(()=>{}).finally(()=>{fly.remove();target.classList.remove('arriving')});
 }
 function updatePicks(){
 document.querySelectorAll('.pick-card').forEach(b=>{
 let i=Number(b.dataset.index),order=selected.indexOf(i);
-b.classList.toggle('chosen',order>=0);b.setAttribute('aria-pressed',String(order>=0));
+b.classList.toggle('taken',order>=0);b.setAttribute('aria-pressed',String(order>=0));
 b.setAttribute('aria-label','第 '+(i+1)+' 张'+(order>=0?'，已选第 '+(order+1)+' 张':''));
-b.querySelector('.pick-order').textContent=order>=0?'选中 '+(order+1):'';
 });
-$('#pick-status').textContent='已选 '+selected.length+' / '+mode+' 张'+(mode===3?'。按选中顺序阅读起因、现状、可能的发展。':'。选好后确认翻牌。');
-$('#confirm-pick').disabled=selected.length!==mode
+$('#pick-status').textContent='已选 '+selected.length+' / '+mode+' 张'+(selected.length===mode?'，可以确认翻牌。':'，请继续选择。');
+$('#confirm-pick').disabled=selected.length!==mode||flipping
 }
-function reveal(){
+async function reveal(){
+if(!picking||selected.length!==mode||flipping)return;
+flipping=true;const version=pickVersion;
+$('#confirm-pick').disabled=true;
+let slots=Array.from($('#pick-slots').querySelectorAll('.slot'));
+for(let n=0;n<slots.length;n++){
+if(version!==pickVersion)return;
+let slot=slots[n],id=deck[selected[n]], label=slot.querySelector('.slot-label').textContent;
+if(!reducedMotion()&&slot.animate){
+let a=slot.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)'}],{duration:180,easing:'ease-in',fill:'forwards'});
+await a.finished.catch(()=>{});if(version!==pickVersion)return;
+slot.classList.add('face-up');slot.innerHTML=face(id)+'<span class="slot-label">'+label+'</span>';
+a.cancel();
+await slot.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0deg)'}],{duration:220,easing:'ease-out'}).finished.catch(()=>{});
+}else{slot.classList.add('face-up');slot.innerHTML=face(id)+'<span class="slot-label">'+label+'</span>'}
+}
+if(version!==pickVersion)return;
+flipping=false;finishReveal()
+}
+function finishReveal(){
 if(!picking||selected.length!==mode)return;
 drawn=selected.map(i=>deck[i]);picking=false;$('#deck-picker').hidden=true;$('.table').hidden=false;$('#draw').hidden=false;
 render();let r=$('#result');r.hidden=false;
@@ -142,7 +188,7 @@ $('#draw').innerHTML='<span>✧</span> 重新占卜 <span>✧</span>';$('#hint')
 $('.table').scrollIntoView({behavior:'smooth',block:'center'})
 }
 function reset(){
-drawn=[];selected=[];deck=[];picking=false;$('#deck-picker').hidden=true;$('.table').hidden=false;
+pickVersion++;flipping=false;drawn=[];selected=[];deck=[];picking=false;$('#deck-picker').hidden=true;$('.table').hidden=false;
 $('#result').hidden=true;$('#draw').hidden=false;$('#draw').innerHTML='<span>✧</span> 开始占卜 <span>✧</span>';
 $('#hint').textContent='选择牌阵，默念问题，开始后从 36 张背面牌中选牌。';render()
 }
