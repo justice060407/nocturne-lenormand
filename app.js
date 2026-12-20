@@ -1,0 +1,97 @@
+const $=s=>document.querySelector(s);
+const names=["骑士","三叶草","船","房屋","树","云","蛇","棺木","花束","镰刀","鞭子","鸟","孩子","狐狸","熊","星星","鹳","狗","塔","花园","山","道路","老鼠","心","戒指","书","信","男士","女士","百合","太阳","月亮","钥匙","鱼","锚","十字架"];
+const meanings=[
+["消息、行动","新的消息或来访正在靠近。留意主动沟通的机会。"],
+["幸运、机遇","一个短暂而轻巧的机会出现了，适合把握当下。"],
+["旅程、远方","变化与探索在路上，也可能指距离或旅行。"],
+["家庭、安稳","关注熟悉的环境、归属感与安全基础。"],
+["健康、成长","事情需要时间扎根，关注长期的积累。"],
+["迷雾、疑惑","目前信息尚不清晰，给自己一点时间观察。"],
+["迂回、复杂","情况可能有多层关系，留意绕行和策略。"],
+["结束、休止","某个阶段正在收尾，允许自己暂停与整理。"],
+["礼物、欣喜","善意、邀请或令人愉悦的表达值得留意。"],
+["决断、切割","可能需要迅速做出取舍，避免仓促行动。"],
+["争论、重复","留意反复出现的争执或习惯性模式。"],
+["交谈、紧张","交流成为焦点，放慢节奏有助于减少焦虑。"],
+["新开始、纯真","用初学者的眼光看待这件事，小步尝试。"],
+["谨慎、机敏","多核实细节，保持灵活并保护自己的利益。"],
+["力量、资源","关注影响力、支持与资源的运用。"],
+["方向、希望","清晰的愿景可以帮助你找到前进方向。"],
+["变化、迁移","调整环境或习惯可能带来新的阶段。"],
+["友谊、忠诚","值得信任的人或可靠的支持成为关键。"],
+["独立、机构","保持边界，或关注组织、制度与独处。"],
+["社交、公共","群体交流与公共场合可能带来线索。"],
+["阻碍、耐心","进展可能放缓，寻找可行的绕行方式。"],
+["选择、分岔","有不同道路可走，比较各自的后果。"],
+["消耗、琐事","小问题可能持续消耗精力，及时处理细节。"],
+["情感、喜爱","感受与真诚是这件事的重要部分。"],
+["承诺、循环","关注关系中的约定、合作或重复周期。"],
+["知识、秘密","还有尚未揭开的信息，适合学习和研究。"],
+["书信、文件","消息、文字或书面约定可能带来线索。"],
+["人物、行动","关注问题中的男性人物，或主动行动的一面。"],
+["人物、感受","关注问题中的女性人物，或接纳感受的一面。"],
+["平和、成熟","以耐心和成熟的方式处理关系与选择。"],
+["明朗、活力","事情可能变得更清晰，善用充沛的动力。"],
+["直觉、认可","留意情绪、创作与外界的认可。"],
+["答案、开启","一个关键线索可能帮助你打开局面。"],
+["流动、财富","关注资源流动、商业或独立性。"],
+["稳定、坚持","寻找能够长期维持的方向和承诺。"],
+["责任、考验","面对重要的责任，给自己空间承受与理解。"]
+];
+// Original line engravings used for card faces.
+const art=[
+'<path d="M30 65 Q42 40 68 45 L88 29 99 34 94 46 83 51 78 68 89 89 M43 63 L35 89 M58 67 L56 90 M71 64 L75 89 M32 62 Q18 60 21 43"/><circle cx="88" cy="39" r="2"/>',
+'<path d="M64 91 Q52 70 64 51 M64 56 C28 52 35 23 54 35 Q66 41 64 56 M64 56 C64 25 90 23 92 41 Q91 55 64 56 M64 56 C37 49 31 76 48 78 Q62 79 64 56"/>',
+'<path d="M22 71 H105 L91 87 H39 Z M63 69 V21 L34 62 H63 M69 28 L96 62 H69 M18 94 Q30 89 42 94 T66 94 T90 94 T110 94"/>',
+'<path d="M24 54 L64 22 104 54 M33 49 V91 H95 V49 M53 91 V65 H72 V91 M39 53 H49 V63 H39 Z M79 53 H89 V63 H79 Z"/>',
+'<path d="M58 91 L62 62 M72 91 L66 62 M43 65 Q20 58 38 42 Q34 25 54 29 Q64 12 77 30 Q98 25 96 43 Q115 61 85 67 Z M48 91 H80"/>',
+'<path d="M23 67 Q12 50 34 46 Q37 25 59 34 Q76 15 89 39 Q113 40 106 61 Q103 70 91 70 H28 Z M34 79 H89 M46 87 H78"/>',
+'<path d="M29 82 C85 105 111 70 73 61 S32 38 76 34 Q91 26 99 36 Q100 46 84 47 M84 47 L75 51 M98 39 L109 43 102 46"/>',
+'<path d="M50 23 H78 L92 48 82 94 H46 L36 48 Z M53 29 H74 L84 48 76 87 H52 L44 48 Z M64 36 V69 M53 47 H75"/>',
+'<path d="M61 93 L55 49 M68 93 L76 45 M63 91 L64 39 M48 67 Q26 52 38 49 Q54 51 60 71 M71 70 Q85 48 96 53 Q94 67 71 75"/><circle cx="54" cy="39" r="12"/><circle cx="75" cy="33" r="13"/><circle cx="65" cy="48" r="11"/>',
+'<path d="M34 91 L79 28 M73 28 Q110 29 105 61 Q94 40 67 40 M30 86 L39 93"/>',
+'<path d="M28 83 L79 29 M76 28 Q109 22 100 43 T77 65 Q61 81 99 88 M34 86 L43 94"/>',
+'<path d="M20 59 Q38 39 53 58 Q43 78 20 59 Z M53 58 L61 48 M67 44 Q84 24 102 43 Q90 61 67 44 Z M102 43 L111 33 M34 69 L29 82 M83 53 L80 67"/>',
+'<circle cx="64" cy="39" r="13"/><path d="M40 87 Q43 57 64 57 Q85 57 88 87 Z M51 65 L64 77 78 65"/>',
+'<path d="M32 42 L36 22 52 38 77 38 94 22 96 46 85 72 64 85 42 71 Z M40 50 L53 55 M76 55 L90 49 M59 69 L69 69 64 75 Z"/>',
+'<path d="M36 40 Q24 22 39 23 L52 34 Q64 29 77 35 Q96 17 99 34 L91 46 Q107 65 88 84 L41 84 Q21 66 36 40 Z M44 52 L52 54 M76 54 L84 52 M53 68 Q64 78 75 68"/>',
+'<path d="M64 20 L72 48 101 49 78 66 86 94 64 77 40 94 49 66 26 49 55 48 Z"/>',
+'<path d="M28 59 Q54 37 75 51 L94 30 100 34 87 57 Q82 74 60 73 L44 65 28 59 M94 30 L112 34 100 38 M62 73 L58 94 M73 72 L76 94"/>',
+'<path d="M29 58 L40 37 53 47 Q80 41 90 58 L105 49 99 69 Q87 84 60 81 L46 72 35 77 Z M44 53 L48 55"/>',
+'<path d="M40 92 V34 H88 V92 M34 34 L64 17 94 34 Z M50 34 V27 M64 34 V21 M78 34 V27 M55 92 V68 Q64 55 73 68 V92 M52 45 H60 V54 H52 Z M69 45 H77 V54 H69 Z"/>',
+'<path d="M26 90 V47 Q64 12 102 47 V90 M35 90 V51 Q64 24 93 51 V90 M64 35 V90 M43 47 V90 M84 47 V90 M22 90 H106"/>',
+'<path d="M15 84 L50 32 70 60 82 39 113 84 Z M39 49 L49 56 57 43 M72 57 L82 61 89 51"/>',
+'<path d="M58 96 L58 66 32 41 38 35 65 56 91 31 98 38 72 68 72 96 M28 40 L38 26 51 35 M82 30 L97 22 105 39"/>',
+'<path d="M34 65 Q39 44 63 48 Q75 49 80 58 L96 61 91 72 Q75 84 49 76 Z M35 68 Q16 61 20 45 M57 48 Q48 33 63 37 L70 49 M87 64 L89 64"/>',
+'<path d="M64 90 C51 78 23 61 29 42 Q37 22 54 33 L64 43 Q80 20 96 34 Q116 56 64 90 Z"/>',
+'<circle cx="64" cy="65" r="25"/><circle cx="64" cy="65" r="18"/><path d="M52 37 L58 23 H70 L77 37 Z"/>',
+'<path d="M23 37 Q44 26 64 40 Q84 26 105 37 V83 Q84 72 64 86 Q44 72 23 83 Z M64 40 V86 M30 45 Q44 39 56 47 M72 47 Q85 39 98 45 M30 56 Q44 50 56 58 M72 58 Q85 50 98 56"/>',
+'<path d="M23 39 H105 V84 H23 Z M23 39 L64 65 105 39 M23 84 L51 57 M105 84 L77 57"/>',
+'<circle cx="64" cy="38" r="15"/><path d="M33 91 Q37 58 64 58 Q91 58 95 91 Z"/>',
+'<circle cx="64" cy="38" r="14"/><path d="M43 39 Q38 15 64 19 Q90 16 85 43 M34 92 Q40 57 64 57 Q88 57 94 92 Z"/>',
+'<path d="M61 94 L64 49 M64 54 Q38 52 34 31 Q55 31 64 49 Q68 26 91 28 Q91 47 64 54 M62 74 Q40 72 34 62 Q49 58 62 74"/>',
+'<circle cx="64" cy="58" r="23"/><path d="M64 21 V30 M64 86 V96 M27 58 H36 M92 58 H102 M37 31 L44 38 M84 79 L91 86 M37 86 L44 79 M84 38 L91 31"/>',
+'<path d="M82 23 A36 36 0 1 0 99 82 A33 33 0 0 1 82 23 Z"/>',
+'<circle cx="48" cy="42" r="17"/><circle cx="48" cy="42" r="9"/><path d="M60 54 L96 90 103 82 91 70 84 77 75 67 81 61 69 48"/>',
+'<path d="M24 58 Q52 28 85 56 L106 38 V78 L85 63 Q53 90 24 58 Z M42 48 Q52 58 42 69"/><circle cx="34" cy="57" r="2"/>',
+'<circle cx="64" cy="32" r="9"/><path d="M64 41 V91 M36 59 Q36 90 64 94 Q92 90 92 59 M27 67 L36 56 45 67 M83 67 L92 56 101 67 M49 48 H79"/>',
+'<path d="M57 20 H71 V43 H91 V56 H71 V94 H57 V56 H37 V43 H57 Z"/>'
+];
+function back(){
+let rays=Array.from({length:72},(_,i)=>{let a=i*Math.PI/36;let r=i%3===0?38:41;return '<line x1="'+(75+Math.cos(a)*r)+'" y1="'+(122+Math.sin(a)*r)+'" x2="'+(75+Math.cos(a)*47)+'" y2="'+(122+Math.sin(a)*47)+'"/>'}).join('');
+let stars=Array.from({length:34},(_,i)=>{let x=17+(i*37%116),y=20+(i*59%203);return '<circle cx="'+x+'" cy="'+y+'" r="'+(i%3===0?1.3:.65)+'"/>'}).join('');
+return '<svg viewBox="0 0 150 246" aria-hidden="true"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V4" stroke="#c4a96e" stroke-width=".7"/></pattern></defs><rect width="150" height="246" fill="#182a20"/><g stroke="#b79c63" fill="none" stroke-width=".8"><rect x="5" y="5" width="140" height="236" rx="5"/><rect x="9" y="9" width="132" height="228" rx="3"/><path d="M16 36 Q35 32 38 16 M112 16 Q115 32 134 36 M16 210 Q35 214 38 230 M112 230 Q115 214 134 210"/><path d="M75 19 Q128 60 130 122 Q128 187 75 227 Q22 187 20 122 Q22 60 75 19 Z"/><ellipse cx="75" cy="122" rx="49" ry="84"/><circle cx="75" cy="122" r="35"/>'+rays+'<path d="M82 94 A29 29 0 1 0 99 139 A27 27 0 0 1 82 94 Z" fill="url(#hatch)"/><path d="M75 33 l4 8 -4 8 -4 -8 Z M75 195 l4 8 -4 8 -4 -8 Z M28 122 l5 -5 5 5 -5 5 Z M112 122 l5 -5 5 5 -5 5 Z"/></g><g fill="#c4a96e">'+stars+'</g></svg>';
+}
+function face(i){return '<svg viewBox="0 0 150 246" aria-hidden="true"><rect width="150" height="246" fill="#d8c497"/><g fill="none" stroke="#685536" stroke-width="1"><rect x="6" y="6" width="138" height="234" rx="4"/><rect x="10" y="10" width="130" height="226" rx="2"/><circle cx="75" cy="112" r="53"/><circle cx="75" cy="112" r="48" stroke-dasharray="1 3"/><g transform="translate(11 48)"><g stroke="#4d402a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g></g><path d="M23 171 H127 M37 201 H113"/></g><g fill="#493a25" text-anchor="middle"><text x="75" y="31" font-family="Georgia" font-size="13">'+String(i+1).padStart(2,'0')+'</text><text x="75" y="193" font-family="serif" font-size="18">'+names[i]+'</text><text x="75" y="218" font-family="Georgia" font-size="8" letter-spacing="2">LENORMAND</text></g></svg>'}
+$('#astrolabe').innerHTML='<svg viewBox="0 0 440 440" fill="none" stroke="#a58c53" stroke-width=".7"><circle cx="220" cy="220" r="207"/><circle cx="220" cy="220" r="198"/><circle cx="220" cy="220" r="169"/><circle cx="220" cy="220" r="123"/>'+Array.from({length:120},(_,i)=>'<path d="M220 13 V'+(i%5===0?25:18)+'" transform="rotate('+i*3+' 220 220)"/>').join('')+'<path d="M220 51 L366 304 74 304 Z M220 389 L74 136 366 136 Z"/></svg>';
+let mode=3, drawn=[], history=[];
+try{history=JSON.parse(localStorage.getItem('nocturne-history')||'[]')}catch{}
+function render(){let el=$('#cards');el.innerHTML='';for(let n=0;n<mode;n++){let b=document.createElement('button');b.className='card'+(drawn[n]!==undefined?' revealed':'');b.setAttribute('aria-label',drawn[n]!==undefined?names[drawn[n]]:'未翻开的牌 '+(n+1));b.innerHTML=drawn[n]!==undefined?face(drawn[n]):back();b.onclick=()=>{if(!drawn.length)draw()};el.append(b)}}
+function draw(){let pool=Array.from({length:36},(_,i)=>i);for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}drawn=pool.slice(0,mode);render();let r=$('#result');r.hidden=false;r.innerHTML='<h2>牌面的启示</h2><p>'+ (mode===3?'从左至右可视为起因、现状与可能的发展。结合相邻牌义，保留适合自己的理解。':'单张牌提供一个观察当下的角度。')+'</p>'+drawn.map((i,n)=>'<div class="reading"><h3>'+ (mode===3?['起因','现状','发展'][n]+' · ':'')+names[i]+' · '+meanings[i][0]+'</h3><p>'+meanings[i][1]+'</p></div>').join('');history.unshift({date:new Date().toISOString(),cards:drawn.slice()});history=history.slice(0,50);try{localStorage.setItem('nocturne-history',JSON.stringify(history))}catch{}$('#draw').innerHTML='<span>✧</span> 重新占卜 <span>✧</span>';$('#hint').textContent='牌面已揭示，向下查看解读。'}
+function reset(){drawn=[];$('#result').hidden=true;$('#draw').innerHTML='<span>✧</span> 开始占卜 <span>✧</span>';$('#hint').textContent='默念一个问题，准备好后抽取你的牌。';render()}
+$('#draw').onclick=draw;
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));reset()});
+const panel=$('#panel');
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='home'){panel.close();window.scrollTo({top:0,behavior:'smooth'});return}let lib=b.dataset.view==='library';$('#panel-title').textContent=lib?'雷诺曼牌典':'占卜记录';$('#panel-body').innerHTML=lib?names.map((n,i)=>'<div class="entry"><strong>'+String(i+1).padStart(2,'0')+' · '+n+' · '+meanings[i][0]+'</strong><p>'+meanings[i][1]+'</p></div>').join(''):history.length?history.map(h=>'<div class="entry"><strong>'+h.cards.map(i=>names[i]).join(' · ')+'</strong><p>'+new Date(h.date).toLocaleString('zh-CN')+'</p></div>').join(''):'<p>还没有占卜记录。完成一次抽牌后会保存在此浏览器中。</p>';panel.showModal()});
+$('#close').onclick=()=>panel.close();panel.addEventListener('click',e=>{if(e.target===panel){let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
+render();
