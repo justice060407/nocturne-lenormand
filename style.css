@@ -94,3 +94,11 @@ body:after{content:"";position:fixed;inset:-12%;pointer-events:none;background:r
 .pick-card{animation-fill-mode:backwards}
 .pick-slots{position:sticky;top:0;z-index:110;background:#101e18f5;border-bottom:1px solid #685b3c55}
 #deck-picker{overflow:visible}
+
+.selection-tray{position:sticky;top:0;z-index:110;display:flex;align-items:center;justify-content:center;gap:28px;background:#101e18f5;border-bottom:1px solid #685b3c55;padding:10px 12px 22px}
+.selection-tray .pick-slots{position:static;background:none;border:0;padding:0}
+.back-preview{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--gold);font:11px serif;letter-spacing:1px}
+.back-preview img{display:block;width:70px;height:auto;border:1px solid var(--gold);border-radius:5px;box-shadow:0 0 16px #d0b57444}
+.deck-grid{--card-back:url("card-back.svg")}
+#pick-slots{--slot-back:url("card-back.svg")!important}
+@media(max-width:560px){.selection-tray{gap:14px}.back-preview img{width:46px}.selection-tray .slot{width:49px}.selection-tray .pick-slots{gap:10px}}

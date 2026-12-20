@@ -150,7 +150,7 @@ for(let i=deck.length-1;i>0;i--){let j=randomBelow(i+1);[deck[i],deck[j]]=[deck[
 $('#result').hidden=true;$('#deck-picker').hidden=false;$('.table').hidden=true;
 $('#draw').hidden=true;
 const grid=$('#deck-grid');grid.innerHTML='';
-grid.style.setProperty('--card-back','url("data:image/svg+xml,'+encodeURIComponent(back())+'")');
+grid.style.setProperty('--card-back','url("card-back.svg")');
 grid.innerHTML='';
 deck.forEach((_,i)=>{
 let b=document.createElement('button');b.className='pick-card';b.dataset.index=i;
@@ -167,7 +167,7 @@ $('#deck-picker').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block
 }
 function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
 function renderSlots(){
-let slots=$('#pick-slots');slots.innerHTML='';slots.style.setProperty('--slot-back','url("data:image/svg+xml,'+encodeURIComponent(back())+'")');
+let slots=$('#pick-slots');slots.innerHTML='';slots.style.setProperty('--slot-back','url("card-back.svg")');
 for(let n=0;n<mode;n++){
 let b=document.createElement('button');b.className='slot'+(selected[n]!==undefined?' filled':'');
 b.dataset.slot=n;b.disabled=selected[n]===undefined||flipping;
@@ -188,7 +188,7 @@ selected.push(i);renderSlots();updatePicks();
 let target=$('#pick-slots').querySelector('[data-slot="'+slotIndex+'"]');
 if(!target||reducedMotion()||!Element.prototype.animate)return;
 let to=target.getBoundingClientRect(),fly=document.createElement('div');
-fly.className='flying-card';fly.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(back())+'")';
+fly.className='flying-card';fly.style.backgroundImage='url("card-back.svg")';
 Object.assign(fly.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
 document.body.append(fly);target.classList.add('arriving');
 let animation=fly.animate([{transform:'translate(0,0) scale(1) rotate(0deg)'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+(to.width/from.width)+','+(to.height/from.height)+') rotate(0deg)'}],{duration:520,easing:'cubic-bezier(.2,.75,.25,1)'});
