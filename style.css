@@ -39,3 +39,27 @@ body:after{content:"";position:fixed;inset:-12%;pointer-events:none;background:r
 
 .motion-off .sky,.motion-off:after{animation:none!important}
 #motion-toggle{border:0;background:none;color:var(--gold);font-size:12px;text-decoration:underline;text-underline-offset:3px;margin-left:8px}
+
+[hidden]{display:none!important}
+#deck-picker{max-width:840px;margin:24px auto;padding:20px 24px;border:1px solid var(--line);border-radius:10px;background:#101e18ed;scroll-margin-top:12px}
+.picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.picker-head h2{font:30px serif;color:var(--bright);margin:3px 0}
+.picker-head p{margin:0;color:var(--gold)}
+#pick-instructions,#pick-status{color:var(--muted);line-height:1.6}
+.deck-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px;padding:10px 3px}
+.pick-card{position:relative;aspect-ratio:150/246;border:1px solid #b79c63;border-radius:5px;background:#182a20 var(--card-back) center/100% 100% no-repeat;box-shadow:0 3px 9px #0006;transition:transform .2s,box-shadow .2s}
+.pick-card:hover{transform:translateY(-3px);box-shadow:0 0 14px #c8ab7255}
+.pick-card.chosen{outline:2px solid var(--bright);outline-offset:2px;box-shadow:0 0 17px #c8ab7288}
+.pick-number,.pick-order:not(:empty){position:absolute;left:50%;transform:translateX(-50%);background:#101d19ed;color:var(--bright);font:11px Georgia,serif;padding:2px 5px;border-radius:3px;white-space:nowrap}
+.pick-number{top:4px}.pick-order:not(:empty){bottom:4px;font-family:serif;background:#c8ab72;color:#18241a}
+#confirm-pick:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.draw[hidden]{display:none!important}
+#pick-status{text-align:center;color:var(--bright)}
+.draw:disabled{box-shadow:none}
+@media(max-width:700px){#deck-picker{margin:12px 12px;padding:16px}.deck-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}}
+@media(max-width:380px){.deck-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pick-card{transition:none}}
+
+.how-to{margin:12px auto 0;max-width:530px;color:var(--muted);font-size:13px;line-height:1.7}
+.how-to summary{cursor:pointer;color:var(--gold);display:list-item;list-style-position:inside}
+.how-to ol{text-align:left;background:#101d19ce;border:1px solid var(--line);border-radius:6px;padding:12px 20px 12px 38px}

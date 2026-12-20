@@ -84,12 +84,69 @@ return '<svg viewBox="0 0 150 246" aria-hidden="true"><defs><pattern id="hatch" 
 }
 function face(i){return '<svg viewBox="0 0 150 246" aria-hidden="true"><rect width="150" height="246" fill="#d8c497"/><g fill="none" stroke="#685536" stroke-width="1"><rect x="6" y="6" width="138" height="234" rx="4"/><rect x="10" y="10" width="130" height="226" rx="2"/><circle cx="75" cy="112" r="53"/><circle cx="75" cy="112" r="48" stroke-dasharray="1 3"/><g transform="translate(11 48)"><g stroke="#4d402a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g></g><path d="M23 171 H127 M37 201 H113"/></g><g fill="#493a25" text-anchor="middle"><text x="75" y="31" font-family="Georgia" font-size="13">'+String(i+1).padStart(2,'0')+'</text><text x="75" y="193" font-family="serif" font-size="18">'+names[i]+'</text><text x="75" y="218" font-family="Georgia" font-size="8" letter-spacing="2">LENORMAND</text></g></svg>'}
 $('#astrolabe').innerHTML='<svg viewBox="0 0 440 440" fill="none" stroke="#a58c53" stroke-width=".7"><circle cx="220" cy="220" r="207"/><circle cx="220" cy="220" r="198"/><circle cx="220" cy="220" r="169"/><circle cx="220" cy="220" r="123"/>'+Array.from({length:120},(_,i)=>'<path d="M220 13 V'+(i%5===0?25:18)+'" transform="rotate('+i*3+' 220 220)"/>').join('')+'<path d="M220 51 L366 304 74 304 Z M220 389 L74 136 366 136 Z"/></svg>';
-let mode=3, drawn=[], history=[];
+let mode=3, drawn=[], history=[], deck=[], selected=[], picking=false;
 try{history=JSON.parse(localStorage.getItem('nocturne-history')||'[]')}catch{}
-function render(){let el=$('#cards');el.innerHTML='';for(let n=0;n<mode;n++){let b=document.createElement('button');b.className='card'+(drawn[n]!==undefined?' revealed':'');b.setAttribute('aria-label',drawn[n]!==undefined?names[drawn[n]]:'未翻开的牌 '+(n+1));b.innerHTML=drawn[n]!==undefined?face(drawn[n]):back();b.onclick=()=>{if(!drawn.length)draw()};el.append(b)}}
-function draw(){let pool=Array.from({length:36},(_,i)=>i);for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}drawn=pool.slice(0,mode);render();let r=$('#result');r.hidden=false;r.innerHTML='<h2>牌面的启示</h2><p>'+ (mode===3?'从左至右可视为起因、现状与可能的发展。结合相邻牌义，保留适合自己的理解。':'单张牌提供一个观察当下的角度。')+'</p>'+drawn.map((i,n)=>'<div class="reading"><h3>'+ (mode===3?['起因','现状','发展'][n]+' · ':'')+names[i]+' · '+meanings[i][0]+'</h3><p>'+meanings[i][1]+'</p></div>').join('');history.unshift({date:new Date().toISOString(),cards:drawn.slice()});history=history.slice(0,50);try{localStorage.setItem('nocturne-history',JSON.stringify(history))}catch{}$('#draw').innerHTML='<span>✧</span> 重新占卜 <span>✧</span>';$('#hint').textContent='牌面已揭示，向下查看解读。'}
-function reset(){drawn=[];$('#result').hidden=true;$('#draw').innerHTML='<span>✧</span> 开始占卜 <span>✧</span>';$('#hint').textContent='默念一个问题，准备好后抽取你的牌。';render()}
-$('#draw').onclick=draw;
+function render(){
+let el=$('#cards');el.innerHTML='';
+for(let n=0;n<mode;n++){
+let b=document.createElement('button');b.className='card'+(drawn[n]!==undefined?' revealed':'');
+b.setAttribute('aria-label',drawn[n]!==undefined?names[drawn[n]]:'开始选择牌');
+b.innerHTML=drawn[n]!==undefined?face(drawn[n]):back();
+b.onclick=()=>{if(!drawn.length&&!picking)beginPick();else if(drawn[n]!==undefined)showCard(drawn[n])};
+el.append(b)
+}}
+function randomBelow(n){
+if(globalThis.crypto?.getRandomValues){let v=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(v)}while(v[0]>=limit);return v[0]%n}
+return Math.floor(Math.random()*n)
+}
+function beginPick(){
+drawn=[];selected=[];picking=true;deck=Array.from({length:36},(_,i)=>i);
+for(let i=deck.length-1;i>0;i--){let j=randomBelow(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
+$('#result').hidden=true;$('#deck-picker').hidden=false;$('.table').hidden=true;
+$('#draw').hidden=true;
+const grid=$('#deck-grid');grid.innerHTML='';
+grid.style.setProperty('--card-back','url("data:image/svg+xml,'+encodeURIComponent(back())+'")');
+deck.forEach((_,i)=>{
+let b=document.createElement('button');b.className='pick-card';b.dataset.index=i;
+b.innerHTML='<span class="pick-number">'+String(i+1).padStart(2,'0')+'</span><span class="pick-order"></span>';
+b.onclick=()=>togglePick(i);grid.append(b)
+});
+updatePicks();
+$('#deck-picker').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function togglePick(i){
+let at=selected.indexOf(i);
+if(at>=0)selected.splice(at,1);
+else if(selected.length<mode)selected.push(i);
+else {$('#pick-status').textContent='已选满，请先取消一张再选择。';return}
+updatePicks()
+}
+function updatePicks(){
+document.querySelectorAll('.pick-card').forEach(b=>{
+let i=Number(b.dataset.index),order=selected.indexOf(i);
+b.classList.toggle('chosen',order>=0);b.setAttribute('aria-pressed',String(order>=0));
+b.setAttribute('aria-label','第 '+(i+1)+' 张'+(order>=0?'，已选第 '+(order+1)+' 张':''));
+b.querySelector('.pick-order').textContent=order>=0?'选中 '+(order+1):'';
+});
+$('#pick-status').textContent='已选 '+selected.length+' / '+mode+' 张'+(mode===3?'。按选中顺序阅读起因、现状、可能的发展。':'。选好后确认翻牌。');
+$('#confirm-pick').disabled=selected.length!==mode
+}
+function reveal(){
+if(!picking||selected.length!==mode)return;
+drawn=selected.map(i=>deck[i]);picking=false;$('#deck-picker').hidden=true;$('.table').hidden=false;$('#draw').hidden=false;
+render();let r=$('#result');r.hidden=false;
+r.innerHTML='<h2>牌面的启示</h2><p>'+ (mode===3?'按你选牌的先后顺序，依次阅读起因、现状与可能的发展。':'单张牌提供一个观察当下的角度。')+'</p>'+drawn.map((i,n)=>'<div class="reading"><h3>'+ (mode===3?['起因','现状','发展'][n]+' · ':'')+names[i]+' · '+meanings[i][0]+'</h3><p>'+meanings[i][1]+'</p></div>').join('');
+history.unshift({date:new Date().toISOString(),cards:drawn.slice()});history=history.slice(0,50);
+try{localStorage.setItem('nocturne-history',JSON.stringify(history))}catch{}
+$('#draw').innerHTML='<span>✧</span> 重新占卜 <span>✧</span>';$('#hint').textContent='牌面已揭示，点击牌面可查看单牌详解。';
+$('.table').scrollIntoView({behavior:'smooth',block:'center'})
+}
+function reset(){
+drawn=[];selected=[];deck=[];picking=false;$('#deck-picker').hidden=true;$('.table').hidden=false;
+$('#result').hidden=true;$('#draw').hidden=false;$('#draw').innerHTML='<span>✧</span> 开始占卜 <span>✧</span>';
+$('#hint').textContent='选择牌阵，默念问题，开始后从 36 张背面牌中选牌。';render()
+}
+$('#draw').onclick=beginPick;$('#confirm-pick').onclick=reveal;$('#cancel-pick').onclick=reset;
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));reset()});
 const panel=$('#panel');
 function openPanel(title,html){$('#panel-title').textContent=title;$('#panel-body').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0}

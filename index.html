@@ -20,15 +20,23 @@
 <div class="eyebrow"><span></span> THE ORACLE ROOM <span></span></div>
 <h1>月下秘语</h1>
 <p>静下心来，让牌面为你的问题点亮一丝线索。</p>
+<details class="how-to"><summary>抽牌流程</summary><ol><li>选择单张指引或三张牌阵，心中想好问题。</li><li>点击开始占卜，系统会洗好并铺开 36 张背面牌。</li><li>亲自依次选一张或三张。再次点击可取消选择。</li><li>确认并翻牌。三张牌按选中顺序对应起因、现状、可能的发展。</li></ol></details>
 </div>
 <div class="table">
 <div class="astrolabe" aria-hidden="true" id="astrolabe"></div>
 <div class="cards" id="cards" aria-live="polite"></div>
 </div>
+<section id="deck-picker" hidden aria-labelledby="picker-title">
+<div class="picker-head"><div><p class="detail-num">CARD SELECTION</p><h2 id="picker-title">亲手选牌</h2></div><button id="cancel-pick" class="back-link">取消选牌</button></div>
+<p id="pick-instructions">从洗好的 36 张牌中依次选择。再次点击已选牌可以取消。</p>
+<div id="deck-grid" class="deck-grid"></div>
+<p id="pick-status" role="status"></p>
+<button id="confirm-pick" class="draw" disabled>确认并翻牌</button>
+</section>
 <div class="controls">
 <div class="modes" aria-label="选择牌阵"><button data-mode="3" class="selected">三张牌阵</button><button data-mode="1">单张指引</button></div>
 <button id="draw" class="draw"><span>✧</span> 开始占卜 <span>✧</span></button>
-<p id="hint">默念一个问题，准备好后抽取你的牌。</p>
+<p id="hint">选择牌阵，默念问题，开始后从 36 张背面牌中选牌。</p>
 </div>
 <section id="result" hidden aria-live="polite"></section>
 </section>
