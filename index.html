@@ -28,7 +28,7 @@
 </div>
 <section id="deck-picker" hidden aria-labelledby="picker-title">
 <div class="picker-head"><div><p class="detail-num">CARD SELECTION</p><h2 id="picker-title">亲手选牌</h2></div><button id="cancel-pick" class="back-link">取消选牌</button></div>
-<div class="selection-tray"><div class="back-preview"><img src="card-back.svg" alt=""><span>牌背预览</span></div><div id="pick-slots" class="pick-slots" aria-label="已选牌位"></div></div>
+<div class="selection-tray"><div id="pick-slots" class="pick-slots" aria-label="已选牌位"></div></div>
 <p id="pick-instructions">牌已依次展开。点击背面牌，观察它飞入上方牌位。点击已选牌位可撤回。</p>
 <div id="deck-grid" class="deck-grid"></div>
 <p id="pick-status" role="status"></p>
@@ -40,12 +40,35 @@
 <p id="hint">选择牌阵，默念问题，开始后从 36 张背面牌中选牌。</p>
 </div>
 <section id="result" hidden aria-live="polite"></section>
+<section id="ai-reading" hidden aria-labelledby="ai-title">
+<h2 id="ai-title">AI 辅助解读</h2>
+<p>填写你想问的问题，复制完整提示词去常用的 AI，或接入自己的 API 获取解读。</p>
+<label for="ai-question">你的问题</label>
+<textarea id="ai-question" rows="3" maxlength="2000" placeholder="例如：我该如何看待接下来的工作变化？"></textarea>
+<details class="ai-details"><summary>查看并复制提示词</summary>
+<textarea id="ai-prompt" rows="9" readonly aria-label="完整提示词"></textarea>
+</details>
+<button id="copy-prompt" class="back-link">复制给 AI 的提示词</button>
+<details class="ai-details"><summary>使用自己的 API</summary>
+<p>支持 OpenAI 兼容的 Chat Completions 接口。请求会直接发送到你填写的地址。密钥仅保留在当前页面内存中，请使用有额度限制的密钥。接口需允许浏览器跨域访问。</p>
+<label for="api-url">完整接口地址</label>
+<input id="api-url" type="url" placeholder="https://api.example.com/v1/chat/completions" autocomplete="off">
+<label for="api-model">模型名称</label>
+<input id="api-model" placeholder="填写服务商提供的模型名称" autocomplete="off">
+<label for="api-key">API 密钥</label>
+<input id="api-key" type="password" placeholder="填写你的密钥" autocomplete="off" spellcheck="false">
+<button id="api-send" class="guide-action">发送问题和牌面</button>
+</details>
+<p id="ai-status" role="status"></p>
+<div id="ai-answer" hidden></div>
+</section>
 </section>
 </main>
 <footer>✧ <span>雷诺曼占卜仅供娱乐与自我探索</span> ✧ <button id="motion-toggle" aria-pressed="true">关闭背景动效</button></footer>
 <dialog id="panel"><div class="dialog-head"><h2 id="panel-title"></h2><button id="close" aria-label="关闭">×</button></div><div id="panel-body"></div></dialog>
 <script src="details.js"></script>
 <script src="app.js"></script>
+<script src="ai.js"></script>
 <script src="sky.js"></script>
 </body>
 </html>

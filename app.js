@@ -145,6 +145,7 @@ if(globalThis.crypto?.getRandomValues){let v=new Uint32Array(1),limit=Math.floor
 return Math.floor(Math.random()*n)
 }
 function beginPick(){
+if(typeof hideAIReading==='function')hideAIReading();
 drawn=[];selected=[];picking=true;deck=Array.from({length:36},(_,i)=>i);
 for(let i=deck.length-1;i>0;i--){let j=randomBelow(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
 $('#result').hidden=true;$('#deck-picker').hidden=false;$('.table').hidden=true;
@@ -227,12 +228,14 @@ if(!picking||selected.length!==mode)return;
 drawn=selected.map(i=>deck[i]);picking=false;$('#deck-picker').hidden=true;$('.table').hidden=false;$('#draw').hidden=false;
 render();let r=$('#result');r.hidden=false;
 r.innerHTML='<h2>牌面的启示</h2><p>'+ (mode===3?'按你选牌的先后顺序，依次阅读起因、现状与可能的发展。':'单张牌提供一个观察当下的角度。')+'</p>'+drawn.map((i,n)=>'<div class="reading"><h3>'+ (mode===3?['起因','现状','发展'][n]+' · ':'')+names[i]+' · '+meanings[i][0]+'</h3><p>'+meanings[i][1]+'</p></div>').join('');
+if(typeof showAIReading==='function')showAIReading(drawn);
 history.unshift({date:new Date().toISOString(),cards:drawn.slice()});history=history.slice(0,50);
 try{localStorage.setItem('nocturne-history',JSON.stringify(history))}catch{}
 $('#draw').innerHTML='<span>✧</span> 重新占卜 <span>✧</span>';$('#hint').textContent='牌面已揭示，点击牌面可查看单牌详解。';
 $('.table').scrollIntoView({behavior:'smooth',block:'center'})
 }
 function reset(){
+if(typeof hideAIReading==='function')hideAIReading();
 pickVersion++;flipping=false;drawn=[];selected=[];deck=[];picking=false;$('#deck-picker').hidden=true;$('.table').hidden=false;
 $('#result').hidden=true;$('#draw').hidden=false;$('#draw').innerHTML='<span>✧</span> 开始占卜 <span>✧</span>';
 $('#hint').textContent='选择牌阵，默念问题，开始后从 36 张背面牌中选牌。';render()
