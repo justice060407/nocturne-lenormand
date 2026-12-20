@@ -92,6 +92,34 @@ function reset(){drawn=[];$('#result').hidden=true;$('#draw').innerHTML='<span>�
 $('#draw').onclick=draw;
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));reset()});
 const panel=$('#panel');
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='home'){panel.close();window.scrollTo({top:0,behavior:'smooth'});return}let lib=b.dataset.view==='library';$('#panel-title').textContent=lib?'雷诺曼牌典':'占卜记录';$('#panel-body').innerHTML=lib?names.map((n,i)=>'<div class="entry"><strong>'+String(i+1).padStart(2,'0')+' · '+n+' · '+meanings[i][0]+'</strong><p>'+meanings[i][1]+'</p></div>').join(''):history.length?history.map(h=>'<div class="entry"><strong>'+h.cards.map(i=>names[i]).join(' · ')+'</strong><p>'+new Date(h.date).toLocaleString('zh-CN')+'</p></div>').join(''):'<p>还没有占卜记录。完成一次抽牌后会保存在此浏览器中。</p>';panel.showModal()});
+function openPanel(title,html){$('#panel-title').textContent=title;$('#panel-body').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0}
+function showLibrary(){
+openPanel('雷诺曼牌典','<p class="panel-note">共 36 张牌。选择一张，查看它的象征与情境解读。</p><label class="search-label">查找牌名或关键词<input id="card-search" type="search" placeholder="例如：月亮、消息"></label><div class="library-grid" id="library-grid"></div>');
+const grid=$('#library-grid');
+function fill(q=''){let matches=names.map((n,i)=>i).filter(i=>(names[i]+meanings[i][0]).includes(q.trim()));grid.innerHTML=matches.length?matches.map(i=>'<button class="library-card" data-card="'+i+'"><span class="mini-card">'+face(i)+'</span><span>'+names[i]+'</span><small>'+meanings[i][0]+'</small></button>').join(''):'<p>没有找到对应的牌，请换个关键词。</p>';grid.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>showCard(Number(b.dataset.card)))}
+$('#card-search').oninput=e=>fill(e.target.value);fill();
+}
+function showCard(i){
+let d=cardDetails[i];
+openPanel('单牌解读','<button class="back-link" id="back-library">← 返回牌典</button><div class="detail-top"><div class="detail-art">'+face(i)+'</div><div><p class="detail-num">NO. '+String(i+1).padStart(2,'0')+'</p><h3>'+names[i]+'</h3><p>'+meanings[i][0]+'</p></div></div><div class="detail-sections"><h4>核心含义</h4><p>'+meanings[i][1]+'</p><h4>感情情境</h4><p>'+d[0]+'</p><h4>工作与日常</h4><p>'+d[1]+'</p><h4>阅读提示</h4><p>'+d[2]+'</p></div>');
+$('#back-library').onclick=showLibrary;
+}
+function showGuide(){
+openPanel('认识雷诺曼',`<div class="guide">
+<p>雷诺曼（Lenormand）是一套以日常图像为象征的卡牌占卜系统。常见的「小雷诺曼」牌组共有 36 张，每张牌代表一个具体主题，例如房屋象征家庭与安稳，信象征文字与消息。</p>
+<h3>怎样读牌？</h3><p>先想一个清晰的问题，再抽牌。单张牌适合观察一个主题，三张牌可以从左至右串联成一句话。本网站也提供起因、现状、可能发展的简化读法。</p>
+<h3>组合示例</h3><p>「骑士 + 信」可以理解为一则正在到来的消息。「花束 + 心」可以提示善意的表达或愉快的情感体验。实际解读会随问题和邻牌改变。</p>
+<h3>新手小贴士</h3><p>雷诺曼通常重视相邻牌的组合，一般无需区分正逆位。你可以随时打开牌典查看每张牌的含义。</p>
+<p class="panel-note">占卜仅供娱乐与自我探索，无法可靠预测未来。重要决定请依据现实信息与专业意见。</p>
+<button class="guide-action" id="guide-library">浏览 36 张牌</button></div>`);
+$('#guide-library').onclick=showLibrary;
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+if(b.dataset.view==='home'){if(panel.open)panel.close();window.scrollTo({top:0,behavior:'smooth'});return}
+if(b.dataset.view==='guide'){showGuide();return}
+if(b.dataset.view==='library'){showLibrary();return}
+openPanel('占卜记录',history.length?history.map(h=>'<div class="entry"><strong>'+h.cards.map(i=>names[i]).join(' · ')+'</strong><p>'+new Date(h.date).toLocaleString('zh-CN')+'</p></div>').join(''):'<p>还没有占卜记录。完成一次抽牌后会保存在此浏览器中。</p>');
+});
 $('#close').onclick=()=>panel.close();panel.addEventListener('click',e=>{if(e.target===panel){let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
 render();
+
